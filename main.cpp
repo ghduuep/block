@@ -64,6 +64,11 @@ public:
         chain.push_back(genesisBlock);
     }
 
+    const vector<Block> &getChain()
+    {
+        return chain;
+    }
+
     void addBlock(string data)
     {
         Block lastBlock = chain.back();
@@ -76,12 +81,12 @@ public:
         chain.push_back(newBlock);
     }
 
-    bool isChainValid()
+    bool isChainValid(const vector<Block> &chainToValidate)
     {
-        for (size_t i = 1; i < chain.size(); i++)
+        for (size_t i = 1; i < chainToValidate.size(); i++)
         {
-            Block currentBlock = chain[i];
-            Block previousBlock = chain[i - 1];
+            Block currentBlock = chainToValidate[i];
+            Block previousBlock = chainToValidate[i - 1];
 
             if (!currentBlock.isValid())
             {
@@ -100,6 +105,14 @@ public:
         }
         return true;
     }
+
+    void replaceChain(vector<Block> newChain)
+    {
+        if (newChain.size() > chain.size() && isChainValid(newChain))
+        {
+            chain = newChain;
+        }
+    }
 };
 
 int main()
@@ -108,7 +121,7 @@ int main()
     blockchain.addBlock("Sending 1 BTC to Alice");
     blockchain.addBlock("Sending 2 BTC to Bob");
 
-    if (blockchain.isChainValid())
+    if (blockchain.isChainValid(blockchain.getChain()))
     {
         printf("Blockchain is valid.\n");
     }
